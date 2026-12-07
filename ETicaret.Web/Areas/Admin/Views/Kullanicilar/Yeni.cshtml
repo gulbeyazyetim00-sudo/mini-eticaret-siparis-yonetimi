@@ -1,0 +1,24 @@
+@model PersonelFormViewModel
+@{ ViewData["Title"] = "Yeni Kullanıcı"; }
+<h3 class="fw-bold mb-3">Yeni Kullanıcı / Personel</h3>
+<form method="post" class="kart p-4" style="max-width:640px">
+    <div asp-validation-summary="All" class="alert alert-danger py-2"></div>
+    <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Ad</label><input asp-for="Ad" class="form-control" /></div>
+        <div class="col-md-6"><label class="form-label">Soyad</label><input asp-for="Soyad" class="form-control" /></div>
+        <div class="col-md-6"><label class="form-label">E-posta</label><input asp-for="Email" class="form-control" /></div>
+        <div class="col-md-6"><label class="form-label">Geçici şifre</label><input asp-for="Sifre" type="text" class="form-control" placeholder="En az 8 karakter, büyük/küçük harf, rakam" /></div>
+        <div class="col-md-6">
+            <label class="form-label">Rol</label>
+            <select asp-for="Rol" class="form-select">
+                <option value="@Roles.Personel">Personel</option>
+                <option value="@Roles.Admin">Admin</option>
+                <option value="@Roles.Musteri">Müşteri</option>
+            </select>
+        </div>
+    </div>
+    <div class="mt-4">
+        <button class="btn btn-brand">Oluştur</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    </div>
+</form>

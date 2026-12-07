@@ -1,0 +1,24 @@
+@model PagedResult<StockMovement>
+@{ ViewData["Title"] = "Stok Hareketleri"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Stok Hareketleri (FR-32)</h3>
+    <a asp-action="Index" class="btn btn-link">← Stok yönetimi</a>
+</div>
+<div class="kart table-responsive">
+    <table class="table table-sm align-middle mb-0">
+        <thead class="table-light"><tr><th>Tarih</th><th>Ürün</th><th>Tür</th><th class="text-end">Miktar</th><th>Açıklama</th></tr></thead>
+        <tbody>
+            @foreach (var m in Model.Items)
+            {
+                <tr>
+                    <td>@m.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@m.Product?.Ad</td>
+                    <td><span class="badge bg-secondary">@m.Tur</span></td>
+                    <td class="text-end fw-bold @(m.Miktar >= 0 ? "text-success" : "text-danger")">@(m.Miktar > 0 ? "+" : "")@m.Miktar</td>
+                    <td class="small">@m.Aciklama</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<partial name="_Sayfalama" model="new Sayfalama(Model.Page, Model.TotalPages)" />

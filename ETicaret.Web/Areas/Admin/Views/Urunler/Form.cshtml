@@ -1,0 +1,75 @@
+@model UrunFormViewModel
+@{
+    var yeni = Model.Urun.Id == 0;
+    ViewData["Title"] = yeni ? "Yeni Ürün" : "Ürün Düzenle";
+}
+<h3 class="fw-bold mb-3">@ViewData["Title"]</h3>
+
+<form method="post" enctype="multipart/form-data" class="kart p-4">
+    <input type="hidden" asp-for="Urun.Id" />
+    <div class="row g-4">
+        <div class="col-md-3 text-center">
+            @if (!yeni)
+            {
+                <img src="@Model.Urun.Gorsel()" class="img-fluid rounded-3 mb-2" alt="" />
+            }
+            <label class="form-label small">Ürün görseli (JPG/PNG, en fazla 2 MB)</label>
+            <input type="file" name="gorsel" class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.webp" />
+            <div class="small text-muted mt-1">Görsel yüklenmezse otomatik görsel kullanılır.</div>
+        </div>
+        <div class="col-md-9">
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label">Ürün adı *</label>
+                    <input asp-for="Urun.Ad" class="form-control" required maxlength="200" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Stok kodu (SKU) *</label>
+                    <input asp-for="Urun.SKU" class="form-control" required maxlength="50" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Kategori *</label>
+                    <select asp-for="Urun.KategoriId" class="form-select" required>
+                        @foreach (var k in Model.Kategoriler)
+                        {
+                            <option value="@k.Id">@(k.UstKategoriId.HasValue ? k.UstKategori?.Ad + " › " : "")@k.Ad</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Fiyat (₺) *</label>
+                    <input name="Urun.Fiyat" value="@Model.Urun.Fiyat.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" type="number" step="0.01" min="0.01" class="form-control" required />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">@(yeni ? "İlk stok" : "Stok")</label>
+                    @if (yeni)
+                    {
+                        <input asp-for="Urun.StokMiktari" type="number" min="0" class="form-control" />
+                    }
+                    else
+                    {
+                        <input value="@Model.Urun.StokMiktari" class="form-control" disabled title="Stok, Stok sayfasından değiştirilir" />
+                    }
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Kritik seviye</label>
+                    <input asp-for="Urun.KritikStok" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Açıklama</label>
+                    <textarea asp-for="Urun.Aciklama" class="form-control" rows="4"></textarea>
+                </div>
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input asp-for="Urun.Aktif" class="form-check-input" />
+                        <label class="form-check-label" asp-for="Urun.Aktif">Vitrinde göster (aktif)</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-brand">Kaydet</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    </div>
+</form>

@@ -1,0 +1,66 @@
+@model ProfilViewModel
+@{ ViewData["Title"] = "Profilim"; }
+
+<h3 class="fw-bold mb-4">Profilim</h3>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="kart p-4 mb-4">
+            <h5 class="fw-bold mb-3">Kişisel Bilgiler</h5>
+            <form method="post" asp-action="Profil">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Ad" class="form-label"></label>
+                        <input asp-for="Ad" class="form-control" />
+                        <span asp-validation-for="Ad" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Soyad" class="form-label"></label>
+                        <input asp-for="Soyad" class="form-control" />
+                        <span asp-validation-for="Soyad" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">E-posta</label>
+                        <input value="@Model.Email" class="form-control" disabled />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Telefon" class="form-label"></label>
+                        <input asp-for="Telefon" class="form-control" />
+                    </div>
+                </div>
+                <button class="btn btn-brand mt-3">Kaydet</button>
+            </form>
+        </div>
+
+        <div class="kart p-4">
+            <h5 class="fw-bold mb-3">Şifre Değiştir</h5>
+            <form method="post" asp-action="SifreDegistir">
+                <div class="mb-2"><input type="password" name="MevcutSifre" class="form-control" placeholder="Mevcut şifre" required /></div>
+                <div class="mb-2"><input type="password" name="YeniSifre" class="form-control" placeholder="Yeni şifre" required minlength="8" /></div>
+                <button class="btn btn-outline-secondary">Şifreyi Değiştir</button>
+            </form>
+        </div>
+    </div>
+
+    @if (User.IsInRole(Roles.Musteri))
+    {
+        <div class="col-lg-6">
+            <div class="kart p-4">
+                <h5 class="fw-bold mb-3">Adreslerim</h5>
+                @foreach (var a in Model.Adresler)
+                {
+                    <div class="border rounded-3 p-3 mb-2 d-flex justify-content-between">
+                        <div>
+                            <strong>@a.Baslik</strong> · @a.AdSoyad<br />
+                            <span class="small text-muted">@a.TekSatir · @a.Telefon</span>
+                        </div>
+                        <form method="post" asp-action="AdresSil" asp-route-id="@a.Id" onsubmit="return confirm('Adres silinsin mi?')">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                }
+                <partial name="_AdresFormu" model="@("/Hesap/Profil")" />
+            </div>
+        </div>
+    }
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

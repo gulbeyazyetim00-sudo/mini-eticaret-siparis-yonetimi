@@ -1,0 +1,65 @@
+@model PagedResult<ProductCardDto>
+@{
+    ViewData["Title"] = "Ürünler";
+    var f = (ProductFilter)ViewBag.Filtre;
+    var kategoriler = (List<Category>)ViewBag.Kategoriler;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Ürünler <small class="text-muted fs-6">(@Model.TotalCount)</small></h3>
+    <a class="btn btn-brand" asp-action="Form"><i class="bi bi-plus-lg"></i> Yeni Ürün</a>
+</div>
+
+<!-- FR-10: filtreleme -->
+<form method="get" class="kart p-3 mb-3 row g-2 align-items-end">
+    <div class="col-md-4"><label class="form-label small">Ürün adı / SKU</label><input name="Q" value="@f.Q" class="form-control" /></div>
+    <div class="col-md-3">
+        <label class="form-label small">Kategori</label>
+        <select name="KategoriId" class="form-select">
+            <option value="">Tümü</option>
+            @foreach (var k in kategoriler) { <option value="@k.Id" selected="@(f.KategoriId == k.Id)">@(k.UstKategoriId.HasValue ? "— " : "")@k.Ad</option> }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label small">Stok durumu</label>
+        <select name="StokDurumu" class="form-select">
+            <option value="">Tümü</option>
+            <option value="stokta" selected="@(f.StokDurumu == "stokta")">Stokta</option>
+            <option value="kritik" selected="@(f.StokDurumu == "kritik")">Kritik seviyede</option>
+            <option value="tukendi" selected="@(f.StokDurumu == "tukendi")">Tükendi</option>
+            <option value="pasif" selected="@(f.StokDurumu == "pasif")">Pasif ürünler</option>
+        </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-outline-primary w-100">Filtrele</button></div>
+</form>
+
+<div class="kart table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light"><tr><th></th><th>Ürün</th><th>SKU</th><th>Kategori</th><th>Fiyat</th><th>Stok</th><th>Puan</th><th>Durum</th><th class="text-end">İşlem</th></tr></thead>
+        <tbody>
+            @foreach (var c in Model.Items)
+            {
+                var p = c.Product;
+                <tr class="@(p.Aktif ? "" : "text-muted")">
+                    <td><img src="@p.Gorsel()" width="44" height="44" class="rounded" style="object-fit:cover" alt="" /></td>
+                    <td class="fw-semibold">@p.Ad</td>
+                    <td><code>@p.SKU</code></td>
+                    <td>@c.KategoriAd</td>
+                    <td>@p.Fiyat.TL()</td>
+                    <td>
+                        <span class="badge @(p.StokMiktari == 0 ? "bg-danger" : p.KritikSeviyede ? "bg-warning text-dark" : "bg-success")">@p.StokMiktari</span>
+                    </td>
+                    <td class="small">@(c.YorumSayisi > 0 ? $"{c.OrtalamaPuan:0.0} ★ ({c.YorumSayisi})" : "-")</td>
+                    <td>@(p.Aktif ? "Aktif" : "Pasif")</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" href="/urun/@p.Id" target="_blank" title="Vitrinde gör"><i class="bi bi-eye"></i></a>
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Form" asp-route-id="@p.Id" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                        <form method="post" asp-action="Sil" asp-route-id="@p.Id" class="d-inline" onsubmit="return confirm('Ürün silinsin mi? Siparişi varsa pasife alınır.')">
+                            <button class="btn btn-sm btn-outline-danger" title="Sil"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<partial name="_Sayfalama" model="new Sayfalama(Model.Page, Model.TotalPages)" />

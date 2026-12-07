@@ -1,0 +1,80 @@
+@model OdemeViewModel
+@{ ViewData["Title"] = "Adres ve Ödeme"; }
+
+<div class="adimlar">
+    <div class="adim tamam">1. Ürün</div>
+    <div class="adim tamam">2. Sepet</div>
+    <div class="adim aktif">3. Adres & Ödeme</div>
+    <div class="adim">4. Onay</div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <!-- FR-19: Teslimat adresi -->
+        <div class="kart p-4 mb-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-geo-alt"></i> Teslimat Adresi</h5>
+            @if (Model.Adresler.Count == 0)
+            {
+                <div class="alert alert-info py-2">Kayıtlı adresiniz yok, lütfen bir adres ekleyin.</div>
+            }
+            <div class="row g-2">
+                @foreach (var a in Model.Adresler)
+                {
+                    <div class="col-md-6">
+                        <label class="border rounded-3 p-3 d-flex gap-2 h-100" style="cursor:pointer">
+                            <input type="radio" form="odemeForm" name="Istek.AddressId" value="@a.Id" class="form-check-input mt-1" checked="@(a.Id == Model.Istek.AddressId)" />
+                            <span><strong>@a.Baslik</strong> · @a.AdSoyad<br /><small class="text-muted">@a.TekSatir<br />@a.Telefon</small></span>
+                        </label>
+                    </div>
+                }
+            </div>
+            <partial name="_AdresFormu" model="@("/Siparis/Odeme")" />
+        </div>
+
+        <!-- FR-20: Ödeme simülasyonu -->
+        <div class="kart p-4">
+            <h5 class="fw-bold mb-1"><i class="bi bi-credit-card"></i> Ödeme Bilgileri</h5>
+            <p class="small text-muted">Ödeme simülasyondur, gerçek çekim yapılmaz. Test kartı: <code>4242 4242 4242 4242</code> · Reddedilen kart: <code>4000 0000 0000 0002</code></p>
+            <form method="post" id="odemeForm" class="row g-3">
+                <div class="col-12">
+                    <label class="form-label">Kart üzerindeki isim</label>
+                    <input name="Istek.KartSahibi" class="form-control" required autocomplete="cc-name" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Kart numarası</label>
+                    <input name="Istek.KartNo" class="form-control" required inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" autocomplete="cc-number" id="kartNo" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Son kullanma</label>
+                    <input name="Istek.SonKullanma" class="form-control" required placeholder="AA/YY" maxlength="5" autocomplete="cc-exp" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">CVV</label>
+                    <input name="Istek.Cvv" class="form-control" required maxlength="3" inputmode="numeric" autocomplete="cc-csc" />
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <partial name="_SepetOzeti" model="Model.Sepet" />
+        <div class="kart p-3 mt-3 small">
+            @foreach (var i in Model.Sepet.Items)
+            {
+                <div class="d-flex justify-content-between"><span>@i.Adet × @i.Product!.Ad</span><span>@((i.Adet * i.Product.Fiyat).TL())</span></div>
+            }
+        </div>
+        <button type="submit" form="odemeForm" class="btn btn-brand w-100 py-2 mt-3" disabled="@(Model.Adresler.Count == 0)">
+            <i class="bi bi-lock"></i> @Model.Sepet.Toplam.TL() Öde ve Siparişi Onayla
+        </button>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Kart numarasını 4'lü gruplar halinde göster
+        document.getElementById('kartNo').addEventListener('input', e => {
+            e.target.value = e.target.value.replace(/\D/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim();
+        });
+    </script>
+}

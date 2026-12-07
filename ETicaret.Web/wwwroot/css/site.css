@@ -1,0 +1,219 @@
+:root {
+    --brand: #ea580c;
+    --brand-dark: #c2410c;
+}
+
+html {
+    font-size: 15px;
+}
+
+body {
+    background: #f6f7fb;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+.bg-brand {
+    background: var(--brand) !important;
+}
+
+.btn-brand {
+    background: var(--brand);
+    color: #fff;
+    border: none;
+}
+
+    .btn-brand:hover, .btn-brand:focus {
+        background: var(--brand-dark);
+        color: #fff;
+    }
+
+.text-brand {
+    color: var(--brand) !important;
+}
+
+/* Ürün kartları */
+.urun-kart {
+    border: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform .15s, box-shadow .15s;
+}
+
+    .urun-kart:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 24px rgba(30, 30, 70, .12);
+    }
+
+    .urun-kart img {
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        background: #eef;
+    }
+
+    .urun-kart .fiyat {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #111;
+    }
+
+.tukendi-etiket {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+}
+
+.yildiz {
+    color: #f5a623;
+    letter-spacing: 1px;
+}
+
+.kart {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+
+/* Ödeme adımları (NFR-16) */
+.adimlar {
+    display: flex;
+    gap: .5rem;
+    margin-bottom: 1.25rem;
+}
+
+    .adimlar .adim {
+        flex: 1;
+        text-align: center;
+        padding: .5rem;
+        border-radius: 10px;
+        background: #e9eaf3;
+        color: #666;
+        font-size: .9rem;
+    }
+
+        .adimlar .adim.aktif {
+            background: var(--brand);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .adimlar .adim.tamam {
+            background: #d1fadf;
+            color: #136c3a;
+        }
+
+/* Yönetim paneli */
+.admin-sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background: #1c1917;
+}
+
+    .admin-sidebar a {
+        color: #c9cbe8;
+        text-decoration: none;
+        display: block;
+        padding: .55rem 1rem;
+        border-radius: 8px;
+        margin: 2px 8px;
+    }
+
+        .admin-sidebar a:hover, .admin-sidebar a.active {
+            background: rgba(255,255,255,.1);
+            color: #fff;
+        }
+
+    .admin-sidebar .baslik {
+        color: #fb923c;
+        font-size: .75rem;
+        text-transform: uppercase;
+        padding: 1rem 1rem .25rem;
+        letter-spacing: .05em;
+    }
+
+.stat-kart {
+    border: 0;
+    border-radius: 14px;
+}
+
+    .stat-kart .ikon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+    }
+
+/* Durum zaman çizelgesi */
+.zaman {
+    list-style: none;
+    padding-left: 1rem;
+    border-left: 2px solid #dfe1ee;
+}
+
+    .zaman li {
+        position: relative;
+        padding: 0 0 1rem 1rem;
+    }
+
+        .zaman li::before {
+            content: "";
+            position: absolute;
+            left: -1.45rem;
+            top: .3rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--brand);
+        }
+
+@media (max-width: 991px) {
+    .admin-sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+}
+
+@media print {
+    .no-print, nav, footer, .admin-sidebar {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+    }
+}
+
+/* FR-43: favori kalp butonu */
+.favori-form {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    margin: 0;
+}
+
+.favori-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,.92);
+    box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    font-size: 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #555;
+}
+
+    .favori-btn:hover {
+        transform: scale(1.08);
+    }

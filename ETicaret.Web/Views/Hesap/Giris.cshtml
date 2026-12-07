@@ -1,0 +1,56 @@
+@model GirisViewModel
+@{ ViewData["Title"] = "Giriş Yap"; }
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="kart p-4 p-md-5">
+            <h3 class="fw-bold text-center mb-1">Giriş Yap</h3>
+            <p class="text-center text-muted mb-4">Hesabınıza giriş yapın</p>
+
+            <form method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <div class="input-group">
+                        <input asp-for="Email" class="form-control" autocomplete="username" />
+                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                    </div>
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Sifre" class="form-label"></label>
+                    <div class="input-group">
+                        <input asp-for="Sifre" class="form-control" autocomplete="current-password" />
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    </div>
+                    <span asp-validation-for="Sifre" class="text-danger small"></span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="form-check">
+                        <input asp-for="BeniHatirla" class="form-check-input" />
+                        <label asp-for="BeniHatirla" class="form-check-label"></label>
+                    </div>
+                    <a asp-action="SifremiUnuttum" class="small">Şifremi unuttum</a>
+                </div>
+                <button class="btn btn-brand w-100 py-2" type="submit">Giriş Yap</button>
+            </form>
+
+            <p class="text-center mt-3 mb-0">Hesabınız yok mu? <a asp-action="Kayit">Kayıt olun</a></p>
+
+            <!-- Demo hesapları (şablondaki gibi sunumda hızlı giriş için) -->
+            <hr />
+            <p class="small text-muted mb-2">Demo hesaplar:</p>
+            <table class="table table-sm small mb-0">
+                <thead><tr><th>Rol</th><th>E-posta</th><th>Şifre</th></tr></thead>
+                <tbody>
+                    <tr><td>Admin</td><td>admin@@eticaret.com</td><td>Admin123</td></tr>
+                    <tr><td>Personel</td><td>personel@@eticaret.com</td><td>Personel123</td></tr>
+                    <tr><td>Müşteri</td><td>musteri@@demo.com</td><td>Musteri123</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

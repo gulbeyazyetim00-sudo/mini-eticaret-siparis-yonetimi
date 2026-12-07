@@ -1,0 +1,24 @@
+@* Ortak sayfalama: Model = (Page, TotalPages). Mevcut query string korunur. *@
+@model Sayfalama
+@{
+    string Link(int p)
+    {
+        var q = Context.Request.Query.Where(k => k.Key != "Page" && k.Key != "page")
+            .Select(k => $"{Uri.EscapeDataString(k.Key)}={Uri.EscapeDataString(k.Value.ToString())}").ToList();
+        q.Add($"page={p}");
+        return Context.Request.Path + "?" + string.Join("&", q);
+    }
+}
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Sayfalama" class="mt-3">
+        <ul class="pagination justify-content-center flex-wrap">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")"><a class="page-link" href="@Link(Model.Page - 1)">&laquo;</a></li>
+            @for (var i = 1; i <= Model.TotalPages; i++)
+            {
+                <li class="page-item @(i == Model.Page ? "active" : "")"><a class="page-link" href="@Link(i)">@i</a></li>
+            }
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")"><a class="page-link" href="@Link(Model.Page + 1)">&raquo;</a></li>
+        </ul>
+    </nav>
+}

@@ -1,0 +1,9 @@
+@{
+    int kod = ViewBag.Kod;
+    ViewData["Title"] = kod == 404 ? "Sayfa bulunamadı" : "Hata";
+}
+<div class="kart p-5 text-center">
+    <div class="display-3 fw-bold text-brand">@kod</div>
+    <p class="lead">@(kod switch { 404 => "Aradığınız sayfa bulunamadı.", 403 => "Bu sayfaya erişim yetkiniz yok.", _ => "Bir sorun oluştu." })</p>
+    <a class="btn btn-brand" asp-controller="Home" asp-action="Index">Ana sayfaya dön</a>
+</div>

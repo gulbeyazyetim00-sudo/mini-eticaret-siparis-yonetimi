@@ -1,0 +1,58 @@
+@model PagedResult<ProductCardDto>
+@{
+    ViewData["Title"] = "Stok Yönetimi";
+    var f = (ProductFilter)ViewBag.Filtre;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Stok Yönetimi</h3>
+    <a class="btn btn-outline-secondary" asp-action="Hareketler"><i class="bi bi-clock-history"></i> Stok hareketleri</a>
+</div>
+
+<form method="get" class="kart p-3 mb-3 row g-2 align-items-end">
+    <div class="col-md-5"><label class="form-label small">Ürün adı / SKU</label><input name="Q" value="@f.Q" class="form-control" /></div>
+    <div class="col-md-4">
+        <label class="form-label small">Stok durumu</label>
+        <select name="StokDurumu" class="form-select">
+            <option value="">Tümü</option>
+            <option value="kritik" selected="@(f.StokDurumu == "kritik")">Kritik seviyede</option>
+            <option value="tukendi" selected="@(f.StokDurumu == "tukendi")">Tükendi</option>
+            <option value="stokta" selected="@(f.StokDurumu == "stokta")">Normal</option>
+        </select>
+    </div>
+    <div class="col-md-3"><button class="btn btn-outline-primary w-100">Filtrele</button></div>
+</form>
+
+<div class="kart table-responsive">
+    <table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Ürün</th><th>SKU</th><th>Stok</th><th>Kritik</th><th>Stok girişi (FR-31)</th><th>Sayım düzeltmesi</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var c in Model.Items)
+            {
+                var p = c.Product;
+                <tr class="@(p.StokMiktari == 0 ? "table-danger" : p.KritikSeviyede ? "table-warning" : "")">
+                    <td class="fw-semibold">@p.Ad</td>
+                    <td><code>@p.SKU</code></td>
+                    <td class="fs-5 fw-bold">@p.StokMiktari</td>
+                    <td>@p.KritikStok</td>
+                    <td>
+                        <form method="post" asp-action="Giris" class="d-flex gap-1">
+                            <input type="hidden" name="productId" value="@p.Id" />
+                            <input type="number" name="miktar" min="1" class="form-control form-control-sm" style="width:80px" placeholder="+ adet" required />
+                            <button class="btn btn-sm btn-success" title="Stok ekle"><i class="bi bi-plus-lg"></i></button>
+                        </form>
+                    </td>
+                    <td>
+                        <form method="post" asp-action="Duzeltme" class="d-flex gap-1">
+                            <input type="hidden" name="productId" value="@p.Id" />
+                            <input type="number" name="yeniMiktar" min="0" class="form-control form-control-sm" style="width:80px" placeholder="yeni" required />
+                            <input name="aciklama" class="form-control form-control-sm" style="width:120px" placeholder="sebep" />
+                            <button class="btn btn-sm btn-outline-secondary" title="Düzelt"><i class="bi bi-check2"></i></button>
+                        </form>
+                    </td>
+                    <td><a class="btn btn-sm btn-link" asp-action="Hareketler" asp-route-productId="@p.Id">Geçmiş</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<partial name="_Sayfalama" model="new Sayfalama(Model.Page, Model.TotalPages)" />

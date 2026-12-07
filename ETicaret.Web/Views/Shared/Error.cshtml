@@ -1,0 +1,15 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Hata";
+}
+<!-- NFR-14: Kullanıcıya teknik ayrıntı gösterilmez -->
+<div class="kart p-5 text-center">
+    <i class="bi bi-emoji-frown display-4 text-brand"></i>
+    <h3 class="mt-3">Beklenmeyen bir hata oluştu</h3>
+    <p class="text-muted">Sorun kaydedildi. Lütfen biraz sonra tekrar deneyin.</p>
+    @if (Model?.ShowRequestId == true)
+    {
+        <p class="small text-muted">Hata kodu: <code>@Model.RequestId</code></p>
+    }
+    <a class="btn btn-brand" asp-controller="Home" asp-action="Index">Ana sayfaya dön</a>
+</div>

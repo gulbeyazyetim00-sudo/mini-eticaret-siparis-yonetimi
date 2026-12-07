@@ -1,0 +1,80 @@
+@model CartSummary
+@{ ViewData["Title"] = "Sepetim"; }
+
+<div class="adimlar">
+    <div class="adim tamam">1. Ürün</div>
+    <div class="adim aktif">2. Sepet</div>
+    <div class="adim">3. Adres & Ödeme</div>
+    <div class="adim">4. Onay</div>
+</div>
+
+<h3 class="fw-bold mb-3">Sepetim <small class="text-muted fs-6">(@Model.UrunAdedi ürün)</small></h3>
+
+@if (Model.Bos)
+{
+    <div class="kart p-5 text-center">
+        <i class="bi bi-cart-x display-4 text-muted"></i>
+        <p class="mt-2">Sepetiniz boş.</p>
+        <a class="btn btn-brand" asp-controller="Home" asp-action="Index">Alışverişe başla</a>
+    </div>
+    return;
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="kart p-3">
+            @foreach (var i in Model.Items)
+            {
+                var p = i.Product!;
+                <div class="d-flex align-items-center gap-3 py-3 border-bottom">
+                    <img src="@p.Gorsel()" alt="@p.Ad" width="80" height="80" class="rounded-3" style="object-fit:cover" />
+                    <div class="flex-grow-1">
+                        <a href="/urun/@p.Id" class="fw-semibold text-dark text-decoration-none">@p.Ad</a>
+                        <div class="small text-muted">Birim fiyat: @p.Fiyat.TL() · Stok: @p.StokMiktari</div>
+                    </div>
+                    <!-- FR-15/16: adet değiştir (stoku aşamaz) -->
+                    <form method="post" asp-action="Guncelle" class="d-flex gap-1">
+                        <input type="hidden" name="id" value="@i.Id" />
+                        <input type="number" name="adet" value="@i.Adet" min="0" max="@p.StokMiktari" class="form-control form-control-sm" style="width:72px" aria-label="Adet" onchange="this.form.submit()" />
+                    </form>
+                    <div class="fw-bold text-end" style="width:110px">@((i.Adet * p.Fiyat).TL())</div>
+                    <form method="post" asp-action="Sil">
+                        <input type="hidden" name="id" value="@i.Id" />
+                        <button class="btn btn-sm btn-outline-danger" title="Sepetten çıkar"><i class="bi bi-trash"></i></button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- FR-17: Özet -->
+    <div class="col-lg-4">
+        <partial name="_SepetOzeti" model="Model" />
+
+        <!-- FR-41: Kupon -->
+        <div class="kart p-3 mt-3">
+            <h6 class="fw-bold"><i class="bi bi-ticket-perforated"></i> İndirim Kuponu</h6>
+            @if (ViewBag.KuponUyari is string uyari)
+            {
+                <div class="alert alert-warning py-2 small">@uyari</div>
+            }
+            @if (Model.Kupon.Gecerli)
+            {
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="badge bg-success fs-6">@Model.Kupon.Coupon!.Kod</span>
+                    <form method="post" asp-action="KuponKaldir"><button class="btn btn-sm btn-link text-danger">Kaldır</button></form>
+                </div>
+                <div class="small text-success mt-1">@Model.Kupon.Mesaj</div>
+            }
+            else
+            {
+                <form method="post" asp-action="KuponUygula" class="d-flex gap-2">
+                    <input name="kod" class="form-control text-uppercase" placeholder="Kupon kodu" required />
+                    <button class="btn btn-outline-primary">Uygula</button>
+                </form>
+            }
+        </div>
+
+        <a class="btn btn-brand w-100 py-2 mt-3" asp-controller="Siparis" asp-action="Odeme">Siparişi Tamamla <i class="bi bi-arrow-right"></i></a>
+    </div>
+</div>

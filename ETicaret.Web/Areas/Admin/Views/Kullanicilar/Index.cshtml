@@ -1,0 +1,49 @@
+@model List<KullaniciSatiri>
+@{ ViewData["Title"] = "Kullanıcılar ve Roller"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Kullanıcılar ve Roller (FR-05)</h3>
+    <a class="btn btn-brand" asp-action="Yeni"><i class="bi bi-person-plus"></i> Yeni Kullanıcı / Personel</a>
+</div>
+<form method="get" class="kart p-3 mb-3 d-flex gap-2">
+    <input name="q" value="@ViewBag.Q" class="form-control" placeholder="Ad veya e-posta ile ara" />
+    <button class="btn btn-outline-primary">Ara</button>
+</form>
+<div class="kart table-responsive">
+    <table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Ad Soyad</th><th>E-posta</th><th>Rol</th><th>Durum</th><th class="text-end">İşlemler</th></tr></thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr class="@(r.User.Aktif ? "" : "text-muted")">
+                    <td class="fw-semibold">@r.User.AdSoyad</td>
+                    <td>@r.User.Email</td>
+                    <td>
+                        <form method="post" asp-action="RolDegistir" class="d-flex gap-1">
+                            <input type="hidden" name="id" value="@r.User.Id" />
+                            <select name="rol" class="form-select form-select-sm" style="width:130px" onchange="this.form.submit()">
+                                @foreach (var rol in new[] { Roles.Admin, Roles.Personel, Roles.Musteri })
+                                {
+                                    <option value="@rol" selected="@(r.Rol == rol)">@rol</option>
+                                }
+                            </select>
+                        </form>
+                    </td>
+                    <td>
+                        @if (r.Kilitli) { <span class="badge bg-danger">Kilitli</span> }
+                        <span class="badge @(r.User.Aktif ? "bg-success" : "bg-secondary")">@(r.User.Aktif ? "Aktif" : "Pasif")</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        @if (r.Kilitli)
+                        {
+                            <form method="post" asp-action="KilidiAc" class="d-inline"><input type="hidden" name="id" value="@r.User.Id" /><button class="btn btn-sm btn-outline-warning">Kilidi aç</button></form>
+                        }
+                        <form method="post" asp-action="AktifPasif" class="d-inline">
+                            <input type="hidden" name="id" value="@r.User.Id" />
+                            <button class="btn btn-sm @(r.User.Aktif ? "btn-outline-danger" : "btn-outline-success")">@(r.User.Aktif ? "Pasife al" : "Aktif yap")</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

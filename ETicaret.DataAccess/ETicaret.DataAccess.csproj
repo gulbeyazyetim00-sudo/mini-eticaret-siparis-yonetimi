@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- DATA ACCESS: her varlık için Interface (IProductRepository) + Repository (ProductRepository : IProductRepository) -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ETicaret.Data\ETicaret.Data.csproj" />
+    <ProjectReference Include="..\ETicaret.Common\ETicaret.Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="ETicaret.Common" />
+  </ItemGroup>
+
+</Project>

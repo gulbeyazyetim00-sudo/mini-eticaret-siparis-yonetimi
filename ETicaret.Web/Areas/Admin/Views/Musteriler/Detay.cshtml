@@ -1,0 +1,28 @@
+@model List<Order>
+@{
+    var m = (AppUser)ViewBag.Musteri;
+    ViewData["Title"] = m.AdSoyad;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">@m.AdSoyad <small class="text-muted fs-6">@m.Email</small></h3>
+    <a asp-action="Index" class="btn btn-link">← Müşteriler</a>
+</div>
+<div class="kart table-responsive">
+    <table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Sipariş No</th><th>Tarih</th><th>Ürünler</th><th>Tutar</th><th>Durum</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var o in Model)
+            {
+                <tr>
+                    <td>@o.SiparisNo</td>
+                    <td>@o.Tarih.ToString("dd.MM.yyyy")</td>
+                    <td class="small">@string.Join(", ", o.Items.Select(i => i.UrunAdi))</td>
+                    <td>@o.Toplam.TL()</td>
+                    <td><span class="badge @o.Durum.BadgeClass()">@o.Durum.ToText()</span></td>
+                    <td><a class="btn btn-sm btn-outline-primary" asp-controller="Siparisler" asp-action="Detay" asp-route-id="@o.Id">Detay</a></td>
+                </tr>
+            }
+            @if (Model.Count == 0) { <tr><td colspan="6" class="text-muted">Siparişi yok.</td></tr> }
+        </tbody>
+    </table>
+</div>

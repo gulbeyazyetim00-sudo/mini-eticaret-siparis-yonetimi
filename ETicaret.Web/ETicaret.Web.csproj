@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Bilgisayarda yalnızca daha yeni bir .NET (ör. 10) kuruluysa uygulama onunla çalışsın -->
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Visual Studio Package Manager Console: Add-Migration / Update-Database -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.11">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.11">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- Sunum katmanı yalnızca Business ve Common'ı bilir; DataAccess'e (repository'lere) doğrudan erişmez (NFR-20) -->
+  <ItemGroup>
+    <ProjectReference Include="..\ETicaret.Business\ETicaret.Business.csproj" />
+    <ProjectReference Include="..\ETicaret.Common\ETicaret.Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="ETicaret.Common" />
+  </ItemGroup>
+
+</Project>

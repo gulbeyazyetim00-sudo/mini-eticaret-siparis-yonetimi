@@ -1,0 +1,125 @@
+@model DashboardDto
+@{ ViewData["Title"] = "Dashboard"; }
+
+<h3 class="fw-bold mb-4">Dashboard</h3>
+
+<!-- FR-36: Özet kartları -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-kart shadow-sm p-3 d-flex flex-row align-items-center gap-3">
+            <div class="ikon bg-primary-subtle text-primary"><i class="bi bi-cash-stack"></i></div>
+            <div><div class="text-muted small">Toplam Ciro</div><div class="fs-4 fw-bold">@Model.ToplamCiro.TL()</div></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="Siparisler" asp-action="Index" class="text-decoration-none text-dark">
+            <div class="card stat-kart shadow-sm p-3 d-flex flex-row align-items-center gap-3">
+                <div class="ikon bg-success-subtle text-success"><i class="bi bi-receipt"></i></div>
+                <div><div class="text-muted small">Sipariş</div><div class="fs-4 fw-bold">@Model.SiparisSayisi</div><div class="small text-warning">@Model.BekleyenSiparis bekleyen</div></div>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-kart shadow-sm p-3 d-flex flex-row align-items-center gap-3">
+            <div class="ikon bg-info-subtle text-info"><i class="bi bi-people"></i></div>
+            <div><div class="text-muted small">Alışveriş yapan müşteri</div><div class="fs-4 fw-bold">@Model.MusteriSayisi</div></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="Stok" asp-action="Index" asp-route-StokDurumu="kritik" class="text-decoration-none text-dark">
+            <div class="card stat-kart shadow-sm p-3 d-flex flex-row align-items-center gap-3">
+                <div class="ikon bg-danger-subtle text-danger"><i class="bi bi-exclamation-triangle"></i></div>
+                <div><div class="text-muted small">Kritik stok (FR-33)</div><div class="fs-4 fw-bold">@Model.KritikStokSayisi</div></div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- FR-37: Grafikler -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-8">
+        <div class="kart p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0">Satışlar</h6>
+                <div class="btn-group btn-group-sm" role="group">
+                    <button class="btn btn-outline-primary active" id="btnGunluk">Son 14 gün</button>
+                    <button class="btn btn-outline-primary" id="btnAylik">Son 6 ay</button>
+                </div>
+            </div>
+            <canvas id="satisGrafik" height="120"></canvas>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="kart p-3 h-100">
+            <h6 class="fw-bold">En Çok Satan Ürünler</h6>
+            <canvas id="enCokGrafik" height="220"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-7">
+        <div class="kart p-3">
+            <h6 class="fw-bold">Son Siparişler</h6>
+            <table class="table table-sm align-middle mb-0">
+                <thead><tr><th>No</th><th>Müşteri</th><th>Tutar</th><th>Durum</th></tr></thead>
+                <tbody>
+                    @foreach (var o in Model.SonSiparisler)
+                    {
+                        <tr>
+                            <td><a asp-controller="Siparisler" asp-action="Detay" asp-route-id="@o.Id">@o.SiparisNo</a></td>
+                            <td>@o.User?.AdSoyad</td>
+                            <td>@o.Toplam.TL()</td>
+                            <td><span class="badge @o.Durum.BadgeClass()">@o.Durum.ToText()</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="kart p-3">
+            <h6 class="fw-bold text-danger"><i class="bi bi-exclamation-triangle"></i> Kritik Stok Uyarıları</h6>
+            @if (Model.KritikStoklar.Count == 0)
+            {
+                <p class="text-muted small mb-0">Kritik seviyede ürün yok.</p>
+            }
+            <ul class="list-group list-group-flush">
+                @foreach (var p in Model.KritikStoklar)
+                {
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span>@p.Ad</span>
+                        <span class="badge @(p.StokMiktari == 0 ? "bg-danger" : "bg-warning text-dark")">@(p.StokMiktari == 0 ? "Tükendi" : $"{p.StokMiktari} adet")</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chart.js/chart.umd.js"></script>
+    <script>
+        const gunluk = { etiket: @Json.Serialize(Model.GunlukSatis.Select(x => x.Etiket)), veri: @Json.Serialize(Model.GunlukSatis.Select(x => x.Tutar)) };
+        const aylik = { etiket: @Json.Serialize(Model.AylikSatis.Select(x => x.Etiket)), veri: @Json.Serialize(Model.AylikSatis.Select(x => x.Tutar)) };
+        const tl = v => v.toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' ₺';
+
+        const satis = new Chart(document.getElementById('satisGrafik'), {
+            type: 'bar',
+            data: { labels: gunluk.etiket, datasets: [{ label: 'Ciro', data: gunluk.veri, backgroundColor: '#ea580c', borderRadius: 6 }] },
+            options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => tl(c.parsed.y) } } }, scales: { y: { ticks: { callback: tl } } } }
+        });
+        function goster(k, btn) {
+            satis.data.labels = k.etiket; satis.data.datasets[0].data = k.veri; satis.update();
+            document.querySelectorAll('#btnGunluk,#btnAylik').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+        }
+        document.getElementById('btnGunluk').onclick = e => goster(gunluk, e.target);
+        document.getElementById('btnAylik').onclick = e => goster(aylik, e.target);
+
+        new Chart(document.getElementById('enCokGrafik'), {
+            type: 'bar',
+            data: { labels: @Json.Serialize(Model.EnCokSatanlar.Select(x => x.Urun)), datasets: [{ label: 'Adet', data: @Json.Serialize(Model.EnCokSatanlar.Select(x => x.Adet)), backgroundColor: '#22a06b', borderRadius: 6 }] },
+            options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { y: { ticks: { autoSkip: false, font: { size: 11 } } } } }
+        });
+    </script>
+}

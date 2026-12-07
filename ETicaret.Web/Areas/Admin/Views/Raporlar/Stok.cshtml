@@ -1,0 +1,34 @@
+@model List<Product>
+@{ ViewData["Title"] = "Stok Raporu"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Stok Raporu</h3>
+    <div class="no-print">
+        <a class="btn btn-outline-success" asp-action="StokCsv"><i class="bi bi-file-earmark-excel"></i> Excel (CSV)</a>
+        <button class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Yazdır</button>
+    </div>
+</div>
+<p class="text-muted">Rapor tarihi: @DateTime.Now.ToString("dd.MM.yyyy HH:mm") · Toplam stok değeri: <strong>@Model.Sum(p => p.StokMiktari * p.Fiyat).TL()</strong></p>
+<div class="kart table-responsive">
+    <table class="table table-sm align-middle mb-0">
+        <thead class="table-light"><tr><th>SKU</th><th>Ürün</th><th>Kategori</th><th class="text-end">Stok</th><th class="text-end">Kritik</th><th class="text-end">Fiyat</th><th class="text-end">Stok değeri</th><th>Durum</th></tr></thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td><code>@p.SKU</code></td>
+                    <td>@p.Ad</td>
+                    <td>@p.Kategori?.Ad</td>
+                    <td class="text-end">@p.StokMiktari</td>
+                    <td class="text-end">@p.KritikStok</td>
+                    <td class="text-end">@p.Fiyat.TL()</td>
+                    <td class="text-end">@((p.StokMiktari * p.Fiyat).TL())</td>
+                    <td>
+                        @if (p.StokMiktari == 0) { <span class="badge bg-danger">Tükendi</span> }
+                        else if (p.KritikSeviyede) { <span class="badge bg-warning text-dark">Kritik</span> }
+                        else { <span class="badge bg-success">Normal</span> }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

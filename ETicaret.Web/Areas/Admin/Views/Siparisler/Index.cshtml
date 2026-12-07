@@ -1,0 +1,44 @@
+@model PagedResult<Order>
+@{
+    ViewData["Title"] = "Siparişler";
+    var f = (OrderFilter)ViewBag.Filtre;
+}
+<h3 class="fw-bold mb-3">Siparişler <small class="text-muted fs-6">(@Model.TotalCount)</small></h3>
+
+<!-- FR-25: duruma, tarihe ve müşteriye göre filtre -->
+<form method="get" class="kart p-3 mb-3 row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label small">Sipariş no / müşteri</label><input name="Q" value="@f.Q" class="form-control" /></div>
+    <div class="col-md-3">
+        <label class="form-label small">Durum</label>
+        <select name="Durum" class="form-select">
+            <option value="">Tümü</option>
+            @foreach (var s in Enum.GetValues<OrderStatus>())
+            {
+                <option value="@s" selected="@(f.Durum == s)">@s.ToText()</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2"><label class="form-label small">Başlangıç</label><input type="date" name="Baslangic" value="@f.Baslangic?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-md-2"><label class="form-label small">Bitiş</label><input type="date" name="Bitis" value="@f.Bitis?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-md-2"><button class="btn btn-outline-primary w-100">Filtrele</button></div>
+</form>
+
+<div class="kart table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light"><tr><th>Sipariş No</th><th>Tarih</th><th>Müşteri</th><th>Tutar</th><th>Durum</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var o in Model.Items)
+            {
+                <tr>
+                    <td class="fw-semibold">@o.SiparisNo</td>
+                    <td>@o.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@o.User?.AdSoyad<div class="small text-muted">@o.User?.Email</div></td>
+                    <td>@o.Toplam.TL()</td>
+                    <td><span class="badge @o.Durum.BadgeClass()">@o.Durum.ToText()</span></td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Detay" asp-route-id="@o.Id">Yönet</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<partial name="_Sayfalama" model="new Sayfalama(Model.Page, Model.TotalPages)" />

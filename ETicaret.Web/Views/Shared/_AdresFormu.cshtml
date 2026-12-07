@@ -1,0 +1,15 @@
+@* Yeni adres formu. Model = işlemden sonra dönülecek adres *@
+@model string
+<details class="mt-3">
+    <summary class="btn btn-sm btn-outline-primary"><i class="bi bi-plus"></i> Yeni adres ekle</summary>
+    <form method="post" asp-controller="Hesap" asp-action="AdresEkle" class="row g-2 mt-2">
+        <input type="hidden" name="returnUrl" value="@Model" />
+        <div class="col-md-4"><input name="Baslik" class="form-control" placeholder="Başlık (Ev, İş)" /></div>
+        <div class="col-md-4"><input name="AdSoyad" class="form-control" placeholder="Ad Soyad" required /></div>
+        <div class="col-md-4"><input name="Telefon" class="form-control" placeholder="Telefon" required /></div>
+        <div class="col-md-6"><input name="Il" class="form-control" placeholder="İl" required /></div>
+        <div class="col-md-6"><input name="Ilce" class="form-control" placeholder="İlçe" required /></div>
+        <div class="col-12"><textarea name="AcikAdres" class="form-control" rows="2" placeholder="Açık adres" required></textarea></div>
+        <div class="col-12"><button class="btn btn-brand btn-sm">Adresi Kaydet</button></div>
+    </form>
+</details>

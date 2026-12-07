@@ -1,0 +1,63 @@
+@model Order
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <title>Fatura @Model.SiparisNo</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>@@media print { .no-print { display: none } } body { padding: 32px; }</style>
+</head>
+<body>
+    <!-- FR-39: yazdırılabilir fatura / irsaliye -->
+    <div class="d-flex justify-content-between">
+        <div>
+            <h3 class="fw-bold mb-0">Mini E-ticaret</h3>
+            <div class="text-muted small">Örnek Mah. Kampüs Cad. No:1 Ankara</div>
+        </div>
+        <div class="text-end">
+            <h4 class="mb-0">FATURA / İRSALİYE</h4>
+            <div>No: <strong>@Model.SiparisNo</strong></div>
+            <div>Tarih: @Model.Tarih.ToString("dd.MM.yyyy")</div>
+        </div>
+    </div>
+    <hr />
+    <div class="row mb-4">
+        <div class="col-6">
+            <div class="text-muted small">Alıcı</div>
+            <div class="fw-semibold">@Model.TeslimatAdSoyad</div>
+            <div>@Model.TeslimatAdresi</div>
+            <div>@Model.TeslimatTelefon · @Model.User?.Email</div>
+        </div>
+        <div class="col-6 text-end">
+            <div class="text-muted small">Ödeme</div>
+            <div>@Model.Payment?.Yontem</div>
+            <div>Kart: **** @Model.Payment?.KartSon4</div>
+            @if (!string.IsNullOrEmpty(Model.KargoTakipNo)) { <div>Kargo takip: @Model.KargoTakipNo</div> }
+        </div>
+    </div>
+    <table class="table table-bordered">
+        <thead class="table-light"><tr><th>#</th><th>Ürün</th><th>SKU</th><th class="text-end">Adet</th><th class="text-end">Birim fiyat</th><th class="text-end">Tutar</th></tr></thead>
+        <tbody>
+            @{ var n = 1; }
+            @foreach (var i in Model.Items)
+            {
+                <tr><td>@(n++)</td><td>@i.UrunAdi</td><td>@i.Product?.SKU</td><td class="text-end">@i.Adet</td><td class="text-end">@i.BirimFiyat.TL()</td><td class="text-end">@i.SatirToplami.TL()</td></tr>
+            }
+        </tbody>
+    </table>
+    <div class="row justify-content-end">
+        <div class="col-5">
+            <table class="table table-sm">
+                <tr><td>Ara toplam</td><td class="text-end">@Model.AraToplam.TL()</td></tr>
+                @if (Model.Indirim > 0) { <tr><td>İndirim (@Model.Coupon?.Kod)</td><td class="text-end">-@Model.Indirim.TL()</td></tr> }
+                <tr><td>Kargo</td><td class="text-end">@Model.Kargo.TL()</td></tr>
+                <tr class="fw-bold"><td>Genel toplam (KDV dahil)</td><td class="text-end">@Model.Toplam.TL()</td></tr>
+            </table>
+        </div>
+    </div>
+    <button class="btn btn-primary no-print" onclick="window.print()">Yazdır</button>
+</body>
+</html>

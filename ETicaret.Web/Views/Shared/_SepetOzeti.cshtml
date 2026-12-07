@@ -1,0 +1,20 @@
+@model CartSummary
+<div class="kart p-3">
+    <h6 class="fw-bold mb-3">Sipariş Özeti</h6>
+    <div class="d-flex justify-content-between mb-1"><span>Ara toplam</span><span>@Model.AraToplam.TL()</span></div>
+    @if (Model.Indirim > 0)
+    {
+        <div class="d-flex justify-content-between mb-1 text-success"><span>İndirim (@Model.Kupon.Coupon?.Kod)</span><span>-@Model.Indirim.TL()</span></div>
+    }
+    <div class="d-flex justify-content-between mb-1">
+        <span>Kargo</span>
+        <span>@(Model.Kargo == 0 ? "Ücretsiz" : Model.Kargo.TL())</span>
+    </div>
+    @if (Model.Kargo > 0)
+    {
+        var kalan = Sabitler.UcretsizKargoLimiti - (Model.AraToplam - Model.Indirim);
+        <div class="small text-muted mb-1">@kalan.TL() daha ekleyin, kargo bedava olsun.</div>
+    }
+    <hr />
+    <div class="d-flex justify-content-between fw-bold fs-5"><span>Toplam</span><span>@Model.Toplam.TL()</span></div>
+</div>

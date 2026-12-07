@@ -1,0 +1,18 @@
+@model Order
+@{ ViewData["Title"] = "Sipariş Alındı"; }
+
+<div class="adimlar">
+    <div class="adim tamam">1. Ürün</div>
+    <div class="adim tamam">2. Sepet</div>
+    <div class="adim tamam">3. Adres & Ödeme</div>
+    <div class="adim aktif">4. Onay</div>
+</div>
+
+<div class="kart p-5 text-center">
+    <i class="bi bi-check-circle-fill display-3 text-success"></i>
+    <h2 class="fw-bold mt-3">Siparişiniz alındı!</h2>
+    <p class="lead">Sipariş numaranız: <strong>@Model.SiparisNo</strong></p>
+    <p class="text-muted">Toplam @Model.Toplam.TL() · Onay e-postası @Model.User?.Email adresine gönderildi.</p>
+    <a class="btn btn-brand" asp-action="Detay" asp-route-id="@Model.Id">Siparişi görüntüle</a>
+    <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Alışverişe devam et</a>
+</div>

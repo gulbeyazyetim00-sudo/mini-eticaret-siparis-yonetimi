@@ -1,0 +1,79 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Mini E-ticaret</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-brand sticky-top shadow-sm">
+            <div class="container">
+                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-bag-heart-fill me-1"></i>Mini E-ticaret</a>
+
+                <!-- Giriş / hesap / sepet: her ekran boyutunda görünür -->
+                <div class="d-flex align-items-center gap-2 order-lg-last ms-auto">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Personel))
+                        {
+                            <a class="btn btn-sm btn-outline-light" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i><span class="d-none d-md-inline"> Yönetim Paneli</span></a>
+                        }
+                        @if (User.IsInRole(Roles.Musteri))
+                        {
+                            <a class="btn btn-sm btn-outline-light" asp-area="" asp-controller="Favori" asp-action="Index" title="Favorilerim"><i class="bi bi-heart"></i><span class="d-none d-md-inline"> Favorilerim</span></a>
+                            <a class="btn btn-sm btn-outline-light" asp-area="" asp-controller="Siparis" asp-action="Index" title="Siparişlerim"><i class="bi bi-box-seam"></i><span class="d-none d-md-inline"> Siparişlerim</span></a>
+                            <a class="btn btn-sm btn-light" asp-area="" asp-controller="Sepet" asp-action="Index" title="Sepetim"><i class="bi bi-cart3"></i><span class="d-none d-md-inline"> Sepetim</span> @await Component.InvokeAsync("SepetSayaci")</a>
+                        }
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-label="Hesabım"><i class="bi bi-person-circle"></i><span class="d-none d-md-inline"> @User.Identity!.Name</span></button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Hesap" asp-action="Profil">Profilim</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <form method="post" asp-area="" asp-controller="Hesap" asp-action="Cikis">
+                                        <button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right"></i> Çıkış Yap</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <a class="btn btn-sm btn-light fw-semibold" asp-area="" asp-controller="Hesap" asp-action="Giris"><i class="bi bi-box-arrow-in-right"></i> Giriş Yap</a>
+                        <a class="btn btn-sm btn-outline-light" asp-area="" asp-controller="Hesap" asp-action="Kayit">Kayıt Ol</a>
+                    }
+                    <button class="navbar-toggler ms-1" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Aramayı aç"><span class="navbar-toggler-icon"></span></button>
+                </div>
+
+                <div class="collapse navbar-collapse" id="menu">
+                    <form class="d-flex mx-lg-4 my-2 my-lg-0 flex-grow-1" method="get" asp-area="" asp-controller="Home" asp-action="Index">
+                        <input class="form-control" type="search" name="Q" placeholder="Ürün ara: elbise, ayakkabı, parfüm..." value="@Context.Request.Query["Q"]" aria-label="Ürün ara" />
+                        <button class="btn btn-light ms-2" type="submit" aria-label="Ara"><i class="bi bi-search"></i></button>
+                    </form>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container py-4">
+        <partial name="_Bildirim" />
+        @RenderBody()
+    </main>
+
+    <footer class="border-top py-3 text-muted small">
+        <div class="container d-flex justify-content-between flex-wrap">
+            <span>&copy; @DateTime.Now.Year Mini E-ticaret ve Sipariş Yönetimi</span>
+            <span>500 ₺ ve üzeri siparişlerde kargo ücretsiz</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

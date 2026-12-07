@@ -1,0 +1,54 @@
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Aktif(string c) => ctrl == c ? "active" : "";
+    var admin = User.IsInRole(Roles.Admin);
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Yönetim Paneli</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<div class="d-lg-flex">
+    <aside class="admin-sidebar no-print">
+        <div class="p-3 text-white fw-bold fs-5"><i class="bi bi-bag-heart-fill"></i> Mini E-ticaret</div>
+        <div class="px-3 pb-2 small text-white-50">
+            <i class="bi bi-person-circle"></i> @User.Identity?.Name<br />
+            <span class="badge bg-warning text-dark">@(admin ? "Admin" : "Personel")</span>
+        </div>
+        <div class="baslik">Genel</div>
+        <a class="@Aktif("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+        <a class="@Aktif("Siparisler")" asp-area="Admin" asp-controller="Siparisler" asp-action="Index"><i class="bi bi-receipt me-2"></i>Siparişler</a>
+        <a class="@Aktif("Stok")" asp-area="Admin" asp-controller="Stok" asp-action="Index"><i class="bi bi-boxes me-2"></i>Stok</a>
+        @if (admin)
+        {
+            <div class="baslik">Katalog</div>
+            <a class="@Aktif("Urunler")" asp-area="Admin" asp-controller="Urunler" asp-action="Index"><i class="bi bi-box-seam me-2"></i>Ürünler</a>
+            <a class="@Aktif("Kategoriler")" asp-area="Admin" asp-controller="Kategoriler" asp-action="Index"><i class="bi bi-tags me-2"></i>Kategoriler</a>
+            <a class="@Aktif("Kuponlar")" asp-area="Admin" asp-controller="Kuponlar" asp-action="Index"><i class="bi bi-ticket-perforated me-2"></i>Kuponlar</a>
+            <div class="baslik">Yönetim</div>
+            <a class="@Aktif("Musteriler")" asp-area="Admin" asp-controller="Musteriler" asp-action="Index"><i class="bi bi-people me-2"></i>Müşteriler</a>
+            <a class="@Aktif("Kullanicilar")" asp-area="Admin" asp-controller="Kullanicilar" asp-action="Index"><i class="bi bi-person-gear me-2"></i>Kullanıcılar & Roller</a>
+            <a class="@Aktif("Raporlar")" asp-area="Admin" asp-controller="Raporlar" asp-action="Index"><i class="bi bi-graph-up me-2"></i>Raporlar</a>
+        }
+        <div class="baslik">Hesap</div>
+        <a asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-shop me-2"></i>Mağazaya git</a>
+        <form method="post" asp-area="" asp-controller="Hesap" asp-action="Cikis" class="px-2">
+            <button class="btn btn-link text-decoration-none w-100 text-start" style="color:#c9cbe8"><i class="bi bi-box-arrow-right me-2"></i>Çıkış</button>
+        </form>
+    </aside>
+    <main class="flex-grow-1 p-4" style="min-width:0">
+        <partial name="_Bildirim" />
+        @RenderBody()
+    </main>
+</div>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

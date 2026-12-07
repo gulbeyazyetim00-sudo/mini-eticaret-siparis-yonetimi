@@ -1,0 +1,21 @@
+@model SifreUnuttumViewModel
+@{ ViewData["Title"] = "Şifremi Unuttum"; }
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="kart p-4 p-md-5">
+            <h3 class="fw-bold mb-1">Şifremi Unuttum</h3>
+            <p class="text-muted">E-posta adresinizi girin, size şifre sıfırlama bağlantısı gönderelim.</p>
+            <form method="post">
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <button class="btn btn-brand w-100">Bağlantı Gönder</button>
+            </form>
+            <p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle"></i> Demo: e-postalar uygulama klasöründeki <code>logs/emails</code> içine kaydedilir.</p>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

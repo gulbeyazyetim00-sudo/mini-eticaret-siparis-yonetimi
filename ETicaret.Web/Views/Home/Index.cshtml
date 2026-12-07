@@ -1,0 +1,119 @@
+﻿@model VitrinViewModel
+@{
+    ViewData["Title"] = "Vitrin";
+    var f = Model.Filtre;
+}
+
+<div class="row g-4">
+    <!-- Filtreler (FR-13) -->
+    <aside class="col-lg-3">
+        <form method="get" class="kart p-3">
+            <input type="hidden" name="Q" value="@f.Q" />
+            <h6 class="fw-bold mb-3"><i class="bi bi-funnel"></i> Filtrele</h6>
+
+            <label class="form-label small text-muted">Kategori</label>
+            <select name="KategoriId" class="form-select mb-3">
+                <option value="">Tüm kategoriler</option>
+                @foreach (var k in Model.Kategoriler)
+                {
+                    <option value="@k.Id" selected="@(f.KategoriId == k.Id)">@(k.UstKategoriId.HasValue ? "— " : "")@k.Ad</option>
+                }
+            </select>
+
+            <label class="form-label small text-muted">Fiyat aralığı (₺)</label>
+            <div class="d-flex gap-2 mb-3">
+                <input type="number" name="MinFiyat" min="0" class="form-control" placeholder="En az" value="@f.MinFiyat?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                <input type="number" name="MaxFiyat" min="0" class="form-control" placeholder="En çok" value="@f.MaxFiyat?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+            </div>
+
+            <label class="form-label small text-muted">Sıralama</label>
+            <select name="Sirala" class="form-select mb-3">
+                <option value="yeni" selected="@(f.Sirala is null or "yeni")">En yeni</option>
+                <option value="fiyat-artan" selected="@(f.Sirala == "fiyat-artan")">Fiyat: Artan</option>
+                <option value="fiyat-azalan" selected="@(f.Sirala == "fiyat-azalan")">Fiyat: Azalan</option>
+                <option value="puan" selected="@(f.Sirala == "puan")">En yüksek puan</option>
+            </select>
+
+            <button class="btn btn-brand w-100" type="submit">Uygula</button>
+            <a class="btn btn-link w-100 mt-1" asp-action="Index">Temizle</a>
+        </form>
+    </aside>
+
+    <!-- Ürünler (FR-11) -->
+    <section class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0">
+                @if (!string.IsNullOrWhiteSpace(f.Q))
+                {
+                    <span>"@f.Q" için sonuçlar</span>
+                }
+                else
+                {
+                    <span>Tüm Ürünler</span>
+                }
+            </h4>
+            <span class="text-muted small">@Model.Sonuc.TotalCount ürün</span>
+        </div>
+
+        @if (Model.Sonuc.Items.Count == 0)
+        {
+            <div class="kart p-5 text-center text-muted">
+                <i class="bi bi-search fs-1"></i>
+                <p class="mt-2 mb-0">Aradığınız kriterlere uygun ürün bulunamadı.</p>
+            </div>
+        }
+
+        <div class="row row-cols-2 row-cols-md-3 g-3">
+            @foreach (var c in Model.Sonuc.Items)
+            {
+                var p = c.Product;
+                <div class="col">
+                    <div class="card urun-kart h-100 position-relative">
+                        @if (User.IsInRole(Roles.Musteri))
+                        {
+                            var fav = Model.Favoriler.Contains(p.Id);
+                            <form method="post" asp-controller="Favori" asp-action="Degistir" class="favori-form">
+                                <input type="hidden" name="productId" value="@p.Id" />
+                                <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                                <button class="favori-btn" title="@(fav ? "Favorilerden çıkar" : "Favorilere ekle")" aria-label="@(fav ? "Favorilerden çıkar" : "Favorilere ekle")"><i class="bi @(fav ? "bi-heart-fill text-danger" : "bi-heart")"></i></button>
+                            </form>
+                        }
+                        <a href="/urun/@p.Id"><img src="@p.Gorsel()" class="card-img-top" alt="@p.Ad" loading="lazy" /></a>
+                        @if (!p.StoktaVar)
+                        {
+                            <span class="badge bg-danger tukendi-etiket">Tükendi</span>
+                        }
+                        <div class="card-body d-flex flex-column">
+                            <small class="text-muted">@c.KategoriAd</small>
+                            <a href="/urun/@p.Id" class="text-decoration-none text-dark fw-semibold">@p.Ad</a>
+                            <div class="small mt-1">
+                                @if (c.YorumSayisi > 0)
+                                {
+                                    <span class="yildiz">@GorunumYardimcilari.Yildizlar(c.OrtalamaPuan)</span>
+                                    <span class="text-muted">@c.OrtalamaPuan.ToString("0.0") (@c.YorumSayisi)</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Henüz yorum yok</span>
+                                }
+                            </div>
+                            <div class="mt-auto pt-2 d-flex justify-content-between align-items-center">
+                                <span class="fiyat">@p.Fiyat.TL()</span>
+                                @if (p.StoktaVar && User.IsInRole(Roles.Musteri))
+                                {
+                                    <form method="post" asp-controller="Sepet" asp-action="Ekle">
+                                        <input type="hidden" name="productId" value="@p.Id" />
+                                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                                        <button class="btn btn-sm btn-brand" title="Sepete ekle"><i class="bi bi-cart-plus"></i></button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <partial name="_Sayfalama" model="new Sayfalama(Model.Sonuc.Page, Model.Sonuc.TotalPages)" />
+    </section>
+</div>

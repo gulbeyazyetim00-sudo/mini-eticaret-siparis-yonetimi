@@ -1,0 +1,27 @@
+@model PagedResult<CustomerRow>
+@{ ViewData["Title"] = "Müşteriler"; }
+<h3 class="fw-bold mb-3">Müşteriler <small class="text-muted fs-6">(@Model.TotalCount)</small></h3>
+<form method="get" class="kart p-3 mb-3 d-flex gap-2">
+    <input name="q" value="@ViewBag.Q" class="form-control" placeholder="Ad, soyad veya e-posta ile ara" />
+    <button class="btn btn-outline-primary">Ara</button>
+</form>
+<div class="kart table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light"><tr><th>Müşteri</th><th>E-posta</th><th>Kayıt</th><th>Sipariş</th><th>Toplam harcama</th><th>Durum</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var r in Model.Items)
+            {
+                <tr>
+                    <td class="fw-semibold">@r.User.AdSoyad</td>
+                    <td>@r.User.Email</td>
+                    <td>@r.User.KayitTarihi.ToString("dd.MM.yyyy")</td>
+                    <td>@r.SiparisSayisi</td>
+                    <td>@r.ToplamHarcama.TL()</td>
+                    <td>@(r.User.Aktif ? "Aktif" : "Pasif")</td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Detay" asp-route-id="@r.User.Id">Sipariş geçmişi</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<partial name="_Sayfalama" model="new Sayfalama(Model.Page, Model.TotalPages)" />

@@ -1,0 +1,54 @@
+@model RaporViewModel
+@{ ViewData["Title"] = "Raporlar"; }
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h3 class="fw-bold mb-0">Satış Raporu (FR-38)</h3>
+    <div class="no-print">
+        <a class="btn btn-outline-success" asp-action="SatisCsv" asp-route-baslangic="@Model.Baslangic.ToString("yyyy-MM-dd")" asp-route-bitis="@Model.Bitis.ToString("yyyy-MM-dd")"><i class="bi bi-file-earmark-excel"></i> Excel (CSV)</a>
+        <button class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Yazdır / PDF</button>
+        <a class="btn btn-outline-primary" asp-action="Stok"><i class="bi bi-boxes"></i> Stok raporu</a>
+    </div>
+</div>
+
+<form method="get" class="kart p-3 mb-3 row g-2 align-items-end no-print">
+    <div class="col-md-4"><label class="form-label small">Başlangıç</label><input type="date" name="baslangic" value="@Model.Baslangic.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-md-4"><label class="form-label small">Bitiş</label><input type="date" name="bitis" value="@Model.Bitis.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-md-4"><button class="btn btn-brand w-100">Raporu getir</button></div>
+</form>
+
+<p class="text-muted">Dönem: @Model.Baslangic.ToString("dd.MM.yyyy") – @Model.Bitis.ToString("dd.MM.yyyy") · İptal ve iade edilen siparişler hariç.</p>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-3"><div class="kart p-3"><div class="small text-muted">Sipariş</div><div class="fs-4 fw-bold">@Model.Gunluk.Sum(x => x.SiparisSayisi)</div></div></div>
+    <div class="col-md-3"><div class="kart p-3"><div class="small text-muted">Ciro</div><div class="fs-4 fw-bold">@Model.Gunluk.Sum(x => x.Ciro).TL()</div></div></div>
+    <div class="col-md-3"><div class="kart p-3"><div class="small text-muted">Verilen indirim</div><div class="fs-4 fw-bold">@Model.Gunluk.Sum(x => x.Indirim).TL()</div></div></div>
+    <div class="col-md-3"><div class="kart p-3"><div class="small text-muted">Ortalama sepet</div><div class="fs-4 fw-bold">@(Model.Gunluk.Sum(x => x.SiparisSayisi) == 0 ? "-" : (Model.Gunluk.Sum(x => x.Ciro) / Model.Gunluk.Sum(x => x.SiparisSayisi)).TL())</div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="kart table-responsive">
+            <table class="table table-sm mb-0">
+                <thead class="table-light"><tr><th>Gün</th><th class="text-end">Sipariş</th><th class="text-end">İndirim</th><th class="text-end">Ciro</th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.Gunluk)
+                    {
+                        <tr><td>@r.Gun.ToString("dd.MM.yyyy")</td><td class="text-end">@r.SiparisSayisi</td><td class="text-end">@r.Indirim.TL()</td><td class="text-end">@r.Ciro.TL()</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="kart table-responsive">
+            <table class="table table-sm mb-0">
+                <thead class="table-light"><tr><th>Ürün</th><th class="text-end">Adet</th><th class="text-end">Tutar</th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.Urunler)
+                    {
+                        <tr><td>@r.Urun</td><td class="text-end">@r.Adet</td><td class="text-end">@r.Tutar.TL()</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

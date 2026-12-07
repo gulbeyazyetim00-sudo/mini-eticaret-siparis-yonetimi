@@ -1,0 +1,27 @@
+@model SifreSifirlaViewModel
+@{ ViewData["Title"] = "Şifre Sıfırla"; }
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="kart p-4 p-md-5">
+            <h3 class="fw-bold mb-3">Yeni Şifre Belirle</h3>
+            <form method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                <input type="hidden" asp-for="Email" />
+                <input type="hidden" asp-for="Token" />
+                <div class="mb-3">
+                    <label asp-for="Sifre" class="form-label"></label>
+                    <input asp-for="Sifre" class="form-control" />
+                    <span asp-validation-for="Sifre" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="SifreTekrar" class="form-label"></label>
+                    <input asp-for="SifreTekrar" class="form-control" />
+                    <span asp-validation-for="SifreTekrar" class="text-danger small"></span>
+                </div>
+                <button class="btn btn-brand w-100">Şifreyi Değiştir</button>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

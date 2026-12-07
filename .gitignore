@@ -1,0 +1,7 @@
+bin/
+obj/
+.vs/
+*.user
+logs/
+ETicaret.Web/wwwroot/uploads/*
+!ETicaret.Web/wwwroot/uploads/.gitkeep

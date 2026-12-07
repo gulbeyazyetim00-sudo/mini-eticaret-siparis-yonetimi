@@ -1,0 +1,104 @@
+@model SiparisDetayViewModel
+@{
+    var o = Model.Siparis;
+    ViewData["Title"] = "Sipariş " + o.SiparisNo;
+}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h3 class="fw-bold mb-0">Sipariş @o.SiparisNo <span class="badge @o.Durum.BadgeClass() fs-6 align-middle">@o.Durum.ToText()</span></h3>
+    <div>
+        <a class="btn btn-outline-secondary" asp-action="Fatura" asp-route-id="@o.Id" target="_blank"><i class="bi bi-printer"></i> Fatura / İrsaliye</a>
+        <a class="btn btn-link" asp-action="Index">← Listeye dön</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="kart table-responsive mb-4">
+            <table class="table align-middle mb-0">
+                <thead class="table-light"><tr><th>Ürün</th><th>Adet</th><th>Birim fiyat</th><th class="text-end">Tutar</th></tr></thead>
+                <tbody>
+                    @foreach (var i in o.Items)
+                    {
+                        <tr><td>@i.UrunAdi <small class="text-muted">(@i.Product?.SKU)</small></td><td>@i.Adet</td><td>@i.BirimFiyat.TL()</td><td class="text-end">@i.SatirToplami.TL()</td></tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr><td colspan="3" class="text-end">Ara toplam</td><td class="text-end">@o.AraToplam.TL()</td></tr>
+                    @if (o.Indirim > 0) { <tr class="text-success"><td colspan="3" class="text-end">İndirim (@o.Coupon?.Kod)</td><td class="text-end">-@o.Indirim.TL()</td></tr> }
+                    <tr><td colspan="3" class="text-end">Kargo</td><td class="text-end">@o.Kargo.TL()</td></tr>
+                    <tr class="fw-bold"><td colspan="3" class="text-end">Toplam</td><td class="text-end">@o.Toplam.TL()</td></tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- FR-26: durum güncelleme -->
+        <div class="kart p-4">
+            <h5 class="fw-bold">Durumu Güncelle</h5>
+            @if (Model.SonrakiDurumlar.Count == 0)
+            {
+                <p class="text-muted mb-0">Bu sipariş kapanmış, durum değiştirilemez.</p>
+            }
+            else
+            {
+                <form method="post" asp-action="DurumGuncelle" asp-route-id="@o.Id" class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label small">Yeni durum</label>
+                        <select name="durum" class="form-select" id="durumSec">
+                            @foreach (var s in Model.SonrakiDurumlar)
+                            {
+                                <option value="@s">@(o.Durum == OrderStatus.IadeTalebi && s == OrderStatus.TeslimEdildi ? "İadeyi reddet" : s.ToText())</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4" id="takipAlan">
+                        <label class="form-label small">Kargo takip no</label>
+                        <input name="kargoTakipNo" class="form-control" placeholder="Kargolandı için zorunlu" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">Not</label>
+                        <input name="not" class="form-control" />
+                    </div>
+                    <div class="col-12"><button class="btn btn-brand">Güncelle</button>
+                        <span class="small text-muted ms-2">Müşteriye e-posta ile bildirilir. İptal ve iadede stok otomatik geri eklenir.</span></div>
+                </form>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="kart p-3 mb-3">
+            <h6 class="fw-bold">Müşteri</h6>
+            <div>@o.User?.AdSoyad</div>
+            <div class="small text-muted">@o.User?.Email</div>
+            <hr />
+            <h6 class="fw-bold">Teslimat</h6>
+            <div class="small">@o.TeslimatAdSoyad · @o.TeslimatTelefon</div>
+            <div class="small text-muted">@o.TeslimatAdresi</div>
+            @if (!string.IsNullOrEmpty(o.KargoTakipNo)) { <div class="small mt-1"><i class="bi bi-truck"></i> @o.KargoTakipNo</div> }
+            <hr />
+            <h6 class="fw-bold">Ödeme</h6>
+            <div class="small">@o.Payment?.Yontem · **** @o.Payment?.KartSon4</div>
+            <div class="small text-muted">@o.Payment?.Tarih.ToString("dd.MM.yyyy HH:mm")</div>
+        </div>
+        <div class="kart p-3">
+            <h6 class="fw-bold mb-3">Durum Geçmişi (FR-30)</h6>
+            <ul class="zaman small mb-0">
+                @foreach (var h in o.StatusHistory.OrderBy(h => h.Tarih))
+                {
+                    <li>
+                        <strong>@h.YeniDurum.ToText()</strong> <span class="text-muted">· @h.IslemYapan</span>
+                        <div class="text-muted">@h.Tarih.ToString("dd.MM.yyyy HH:mm")</div>
+                        @if (!string.IsNullOrEmpty(h.Not)) { <div>@h.Not</div> }
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const sec = document.getElementById('durumSec'), alan = document.getElementById('takipAlan');
+        if (sec) { const f = () => alan.style.visibility = sec.value === 'Kargolandi' ? 'visible' : 'hidden'; sec.onchange = f; f(); }
+    </script>
+}

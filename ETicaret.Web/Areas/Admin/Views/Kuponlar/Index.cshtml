@@ -1,0 +1,40 @@
+@model List<Coupon>
+@{ ViewData["Title"] = "Kuponlar"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Kuponlar (FR-41)</h3>
+    <a class="btn btn-brand" asp-action="Form"><i class="bi bi-plus-lg"></i> Yeni Kupon</a>
+</div>
+<div class="kart table-responsive">
+    <table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Kod</th><th>İndirim</th><th>Min. sepet</th><th>Geçerlilik</th><th>Kullanım</th><th>Durum</th><th class="text-end">İşlem</th></tr></thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                var suresiDoldu = DateTime.Today > c.BitisTarihi.Date;
+                var limitDoldu = c.KullanimSayisi >= c.KullanimLimiti;
+                <tr>
+                    <td><span class="badge bg-dark fs-6">@c.Kod</span></td>
+                    <td>@(c.IndirimTuru == DiscountType.Yuzde ? $"%{c.Deger:0.##}" : c.Deger.TL())</td>
+                    <td>@(c.MinSepetTutari > 0 ? c.MinSepetTutari.TL() : "-")</td>
+                    <td class="small">@c.BaslangicTarihi.ToString("dd.MM.yyyy") – @c.BitisTarihi.ToString("dd.MM.yyyy")</td>
+                    <td>
+                        @c.KullanimSayisi / @c.KullanimLimiti
+                        <div class="progress" style="height:4px"><div class="progress-bar" style="width:@(Math.Min(100, c.KullanimSayisi * 100 / Math.Max(1, c.KullanimLimiti)))%"></div></div>
+                    </td>
+                    <td>
+                        @if (!c.Aktif) { <span class="badge bg-secondary">Pasif</span> }
+                        else if (suresiDoldu) { <span class="badge bg-danger">Süresi doldu</span> }
+                        else if (limitDoldu) { <span class="badge bg-warning text-dark">Limit doldu</span> }
+                        else { <span class="badge bg-success">Geçerli</span> }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Form" asp-route-id="@c.Id"><i class="bi bi-pencil"></i></a>
+                        <form method="post" asp-action="Sil" asp-route-id="@c.Id" class="d-inline" onsubmit="return confirm('Kupon silinsin mi?')">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,148 @@
+@model UrunDetayViewModel
+@{
+    var p = Model.Urun;
+    ViewData["Title"] = p.Ad;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Ana sayfa</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index" asp-route-KategoriId="@p.KategoriId">@p.Kategori?.Ad</a></li>
+        <li class="breadcrumb-item active">@p.Ad</li>
+    </ol>
+</nav>
+
+<!-- Ürün detayı (FR-14) -->
+<div class="kart p-4">
+    <div class="row g-4">
+        <div class="col-md-5">
+            <img src="@p.Gorsel()" class="img-fluid rounded-3 w-100" alt="@p.Ad" />
+        </div>
+        <div class="col-md-7">
+            <h2 class="fw-bold">@p.Ad</h2>
+            <div class="mb-2">
+                @if (Model.Yorumlar.Count > 0)
+                {
+                    <span class="yildiz fs-5">@GorunumYardimcilari.Yildizlar(Model.OrtalamaPuan)</span>
+                    <a href="#yorumlar" class="text-muted ms-1">@Model.OrtalamaPuan.ToString("0.0") · @Model.Yorumlar.Count değerlendirme</a>
+                }
+                else
+                {
+                    <span class="text-muted">Henüz değerlendirme yok</span>
+                }
+            </div>
+            <div class="display-6 fw-bold my-3">@p.Fiyat.TL()</div>
+            <p class="text-secondary">@p.Aciklama</p>
+            <p class="small text-muted mb-1">Stok kodu: @p.SKU</p>
+
+            @if (!p.StoktaVar)
+            {
+                <div class="alert alert-danger d-inline-block">Bu ürün şu an tükendi.</div>
+            }
+            else
+            {
+                <p class="@(p.KritikSeviyede ? "text-danger fw-semibold" : "text-success")">
+                    <i class="bi bi-check2-circle"></i> @(p.KritikSeviyede ? $"Son {p.StokMiktari} ürün!" : "Stokta var")
+                </p>
+            }
+
+            @if (User.IsInRole(Roles.Musteri))
+            {
+                <div class="d-flex flex-wrap gap-2 align-items-start">
+                    @if (p.StoktaVar)
+                    {
+                        <form method="post" asp-controller="Sepet" asp-action="Ekle" class="d-flex gap-2" style="max-width: 320px">
+                            <input type="hidden" name="productId" value="@p.Id" />
+                            <input type="number" name="adet" value="1" min="1" max="@p.StokMiktari" class="form-control" style="max-width: 90px" aria-label="Adet" />
+                            <button class="btn btn-brand flex-grow-1"><i class="bi bi-cart-plus"></i> Sepete Ekle</button>
+                        </form>
+                    }
+                    <!-- FR-43: Favori -->
+                    <form method="post" asp-controller="Favori" asp-action="Degistir">
+                        <input type="hidden" name="productId" value="@p.Id" />
+                        <input type="hidden" name="returnUrl" value="/urun/@p.Id" />
+                        <button class="btn @(Model.Favoride ? "btn-danger" : "btn-outline-danger")">
+                            <i class="bi @(Model.Favoride ? "bi-heart-fill" : "bi-heart")"></i> @(Model.Favoride ? "Favorilerimde" : "Favorilere Ekle")
+                        </button>
+                    </form>
+                </div>
+            }
+            else if (!Model.GirisYapmis && p.StoktaVar)
+            {
+                <a class="btn btn-brand" asp-controller="Hesap" asp-action="Giris" asp-route-returnUrl="/urun/@p.Id"><i class="bi bi-cart-plus"></i> Satın almak için giriş yapın</a>
+            }
+            <p class="small text-muted mt-3 mb-0"><i class="bi bi-truck"></i> 500 ₺ ve üzeri siparişlerde kargo ücretsiz.</p>
+        </div>
+    </div>
+</div>
+
+<!-- FR-40: Bunu alanlar bunu da aldı -->
+@if (Model.Oneriler.Count > 0)
+{
+    <section class="mt-4">
+        <h5 class="fw-bold"><i class="bi bi-stars text-brand"></i> Bunu alanlar bunu da aldı</h5>
+        <p class="text-muted small">Bu ürünü satın alan müşterilerin aynı siparişte en sık aldığı ürünler.</p>
+        <div class="row row-cols-2 row-cols-md-4 g-3">
+            @foreach (var o in Model.Oneriler)
+            {
+                <div class="col">
+                    <a href="/urun/@o.Product.Id" class="card urun-kart h-100 text-decoration-none text-dark">
+                        <img src="@o.Product.Gorsel()" class="card-img-top" alt="@o.Product.Ad" loading="lazy" />
+                        <div class="card-body">
+                            <div class="fw-semibold small">@o.Product.Ad</div>
+                            <div class="fiyat mt-1">@o.Product.Fiyat.TL()</div>
+                            <div class="text-muted small">@o.BirlikteSiparisSayisi siparişte birlikte alındı</div>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<!-- FR-42: Yorumlar -->
+<section class="mt-4 kart p-4" id="yorumlar">
+    <h5 class="fw-bold">Değerlendirmeler (@Model.Yorumlar.Count)</h5>
+
+    @if (Model.YorumYapabilir)
+    {
+        <form method="post" asp-controller="Siparis" asp-action="YorumEkle" class="border rounded-3 p-3 mb-4 bg-light">
+            <input type="hidden" name="productId" value="@p.Id" />
+            <label class="form-label fw-semibold">Bu ürünü satın aldınız, puanınız:</label>
+            <div class="mb-2">
+                @for (var i = 5; i >= 1; i--)
+                {
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="puan" id="puan@(i)" value="@i" checked="@(i == 5)" />
+                        <label class="form-check-label yildiz" for="puan@(i)">@(new string('★', i))</label>
+                    </div>
+                }
+            </div>
+            <textarea name="yorum" class="form-control mb-2" rows="3" minlength="5" maxlength="1000" required placeholder="Ürün hakkındaki düşünceleriniz..."></textarea>
+            <button class="btn btn-brand">Yorumu Gönder</button>
+        </form>
+    }
+    else if (Model.GirisYapmis && User.IsInRole(Roles.Musteri))
+    {
+        <p class="small text-muted"><i class="bi bi-info-circle"></i> Yalnızca bu ürünü satın alıp teslim alan müşteriler değerlendirme yapabilir.</p>
+    }
+
+    @if (Model.Yorumlar.Count == 0)
+    {
+        <p class="text-muted mb-0">Bu ürün için henüz değerlendirme yapılmamış.</p>
+    }
+    @foreach (var r in Model.Yorumlar)
+    {
+        <div class="border-bottom py-3">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <span class="yildiz">@(new string('★', r.Puan) + new string('☆', 5 - r.Puan))</span>
+                    <strong class="ms-2">@r.User?.Ad @(r.User?.Soyad?.Length > 0 ? r.User.Soyad[0] + "." : "")</strong>
+                    <span class="badge bg-success-subtle text-success ms-1"><i class="bi bi-patch-check"></i> Doğrulanmış alıcı</span>
+                </div>
+                <small class="text-muted">@r.Tarih.ToString("dd.MM.yyyy")</small>
+            </div>
+            <p class="mb-0 mt-1">@r.Yorum</p>
+        </div>
+    }
+</section>
